@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- `build.sh` now works on Macs without an Apple Development certificate: it signs the app ad hoc instead of stopping.
+
 ## 1.0.0 — first public release
 
 - Floating panel listing every Claude Code agent running on your Mac, read live from `~/.claude/projects`.
