@@ -1,0 +1,12 @@
+.build/
+build/
+.reanimate/
+.DS_Store
+*.png
+# images the app and the demo page need
+!Sources/AgentWidget/Icons/*.png
+!art/bot-icon.png
+!art/agent-icon.png
+!art/agent-icons.png
+!docs/*.png
+!docs/assets/*.png

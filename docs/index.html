@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Widget: every Claude Code agent on your Mac, alive</title>
+<meta name="description" content="A floating macOS panel where each running Claude Code agent is a little robot that thinks, works, waits for you and celebrates when it is done.">
+<link rel="canonical" href="https://theappmechanic.com/agent-widget/">
+<meta property="og:title" content="Agent Widget: every Claude Code agent on your Mac, alive">
+<meta property="og:description" content="A free, open-source macOS panel where each Claude Code agent is a little robot that thinks, works, waits for you and hops when it is done.">
+<meta property="og:url" content="https://theappmechanic.com/agent-widget/">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23e2231a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/demo.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="bar top">
+  <a class="brand" href="https://theappmechanic.com"><span class="sq"></span><b>The App Mechanic</b></a>
+  <div class="bar-r">
+    <div class="pick" role="group" aria-label="Robot">
+      <button type="button" data-char="B">Mochi</button><button type="button" data-char="A">Nori</button>
+    </div>
+    <span class="bar-name">Agent Widget · <span class="red">open source</span></span>
+    <a class="gh" href="https://github.com/theappmechanic/agent-widget">GitHub</a>
+  </div>
+</header>
+
+<main class="deck" aria-roledescription="carousel" aria-label="Agent Widget demo">
+<div class="track" id="track">
+
+  <section class="slide" aria-roledescription="slide" aria-label="1 of 7: Meet">
+    <div class="wrap meet">
+      <div class="meet-text">
+        <div class="crumb">01 / Meet</div>
+        <h1><span class="sq"></span>Every agent on your Mac, alive.</h1>
+        <p class="lede">Each Claude Code agent becomes a little robot in a floating panel. It thinks, works, waits for you and hops when it is done.</p>
+        <div class="actions">
+          <button class="tag" type="button" data-go="3">See it live</button>
+          <button class="tag ghost" type="button" data-go="6">Install</button>
+        </div>
+      </div>
+      <div class="meet-pick">
+        <div class="head"><b>Pick your robot</b><span>Switch any time from the menu bar</span></div>
+        <div class="cards">
+          <button class="card char-card" type="button" data-char="B">
+            <div class="bot hero-bot" id="heroB" data-bot data-kind="B" data-pal="claude:0" data-mode="idle"></div>
+            <b>Mochi (Classic)</b><small>A tiny terminal window that came alive</small><span class="tag">Default</span>
+          </button>
+          <button class="card char-card" type="button" data-char="A">
+            <div class="bot hero-bot" id="heroA" data-bot data-kind="A" data-pal="claude:0" data-mode="idle"></div>
+            <b>Nori (Modern)</b><small>Round, soft and bouncy</small><span class="tag">One click away</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-roledescription="slide" aria-label="2 of 7: Outfits">
+    <div class="wrap">
+      <div class="crumb">02 / Outfits</div>
+      <h2><span class="sq"></span>One robot per agent, never twins.</h2>
+      <p class="lede">Colour says the model. Hat and trim are unique per session, and stay the same between launches.</p>
+      <div class="head"><b>Hat · face · model · colour</b><span id="outfitNote">Claude</span></div>
+      <div class="card stage outfit">
+        <div class="bot" id="outfitBot" data-bot data-pal="claude:0" data-mode="idle"></div>
+        <div class="outfit-ctl">
+          <div class="row-l"><span>Hat</span><div class="chips" id="hatChips" role="group" aria-label="Hat"></div></div>
+          <div class="row-l"><span>Face</span><div class="chips" id="faceChips" role="group" aria-label="Face"></div></div>
+          <div class="row-l"><span>Model</span><div class="chips" id="provChips" role="group" aria-label="Model"></div></div>
+          <div class="row-l"><span>Colour</span><div class="chips" id="palChips" role="group" aria-label="Colour set"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-roledescription="slide" aria-label="3 of 7: Reactions">
+    <div class="wrap">
+      <div class="crumb">03 / Reactions</div>
+      <h2><span class="sq"></span>It reacts to what Claude does.</h2>
+      <p class="lede">Every face comes from a real event in the session: a file read, a test run, a question for you.</p>
+      <div class="head"><b>Event → reaction</b><span id="reactNote">Tap one</span></div>
+      <div class="react">
+        <div class="card react-big"><div class="bot" id="reactBot" data-bot data-pal="claude:0" data-mode="idle"></div><div class="react-cap" id="reactCap"></div></div>
+        <div class="react-list" id="reactList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide live-slide" aria-roledescription="slide" aria-label="4 of 7: Lives on your Mac">
+    <div class="wrap">
+      <div class="live-text">
+        <div class="crumb">04 / On your Mac</div>
+        <h2><span class="sq"></span>It lives on your Mac.</h2>
+        <p class="lede">Agents arrive as you start them, wait when they need you and move to Completed when they finish. Subagents sit under the agent that started them.</p>
+      </div>
+      <div class="live">
+        <div class="menubar" aria-label="Menu bar"><span class="mb-bot" id="mbIcon"></span><span class="clock" id="mbClock">9:41</span></div>
+        <div class="panel" id="panel" aria-live="off">
+          <div class="p-head"><div class="crowd" id="crowd"></div><div><b>Agents</b><small id="pSummary">Nothing running</small></div></div>
+          <div class="p-empty" id="pEmpty">Start a Claude Code session and watch it arrive.</div>
+          <div class="p-sec" id="secDone" hidden><span>Completed</span></div>
+          <div class="p-rows" id="rowsDone"></div>
+          <div class="p-sec" id="secRun" hidden><span>Running</span></div>
+          <div class="p-rows" id="rowsRun"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-roledescription="slide" aria-label="5 of 7: Click for details">
+    <div class="wrap det-wrap">
+      <div class="det-text">
+        <div class="crumb">05 / Click for details</div>
+        <h2><span class="sq"></span>Click a row for the details.</h2>
+        <p class="lede">Every agent opens up to show what you asked, its task list, the command running right now and each step it took, with times.</p>
+        <ol class="callouts" id="callouts">
+          <li data-part="prompt"><i>1</i><div><b>Prompt</b><span>What you asked, word for word</span></div></li>
+          <li data-part="tasks"><i>2</i><div><b>Task list</b><span>Done, doing now, still to do</span></div></li>
+          <li data-part="now"><i>3</i><div><b>Running now</b><span>The live command and its clock</span></div></li>
+          <li data-part="steps"><i>4</i><div><b>Steps</b><span>Every tool call, with its time; failures in red</span></div></li>
+        </ol>
+      </div>
+      <div class="dpanel" aria-label="Agent Widget panel with one row">
+        <div class="p-sec"><span>RUNNING · 1</span></div>
+        <div class="drow-wrap" id="drowWrap">
+          <button class="drow" type="button" id="drow" aria-expanded="false" aria-controls="dbody">
+            <div class="bot" id="detBot" data-bot data-pal="claude:0" data-hat="wizardHat" data-mode="working"></div>
+            <div class="r-main">
+              <div class="r-top"><span class="r-model" style="--k:var(--claude)">Opus 5.5</span><span class="r-proj">· weather-app</span><span class="r-stat" style="--sk:var(--claude);--sb:var(--claude-soft)">63%</span></div>
+              <div class="r-doing">Retaking screenshots</div>
+              <div class="r-bar" style="--k:var(--claude)"><i style="transform:scaleX(.63)"></i></div>
+            </div>
+            <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+          </button>
+          <div class="dbody" id="dbody"><div class="dinner">
+            <div class="dpart" data-part="prompt"><span class="pm">1</span><div class="quote">Add a wind layer to the map and retake the store screenshots</div></div>
+            <div class="dpart" data-part="tasks"><span class="pm">2</span>
+              <div class="dsec"><span>TASKS</span><span>2/4</span></div>
+              <ul class="tasks">
+                <li class="done"><i class="ic-ok"></i>Fetch the wind data</li>
+                <li class="done"><i class="ic-ok"></i>Draw the wind layer</li>
+                <li class="doing"><i class="spin"></i>Retaking screenshots</li>
+                <li><i class="ic-todo"></i>Update the store listing</li>
+              </ul>
+            </div>
+            <div class="dpart" data-part="now"><span class="pm">3</span>
+              <div class="dsec"><span>RUNNING NOW</span><span id="nowT">23s</span></div>
+              <div class="cmd"><i class="spin"></i><code>$ ./tools/screenshots.sh --wind</code></div>
+            </div>
+            <div class="dpart" data-part="steps"><span class="pm">4</span>
+              <div class="dsec"><span>STEPS</span><span>4</span></div>
+              <ul class="steps">
+                <li><svg class="si" viewBox="0 0 16 16"><path d="M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8h4 M6 10.5h4"/></svg><div><b>Read MapView.swift</b></div><em>1s</em></li>
+                <li><svg class="si" viewBox="0 0 16 16"><path d="M1.5 3h13v10h-13z M4 6.5l2 1.5-2 1.5 M7.5 10h3"/></svg><div><b>Run the test suite</b></div><em>38s</em></li>
+                <li class="fail"><i class="ic-fail"></i><div><b>Install on the simulator</b><code>$ xcrun simctl install booted App.app</code></div><em>1m 0s</em></li>
+                <li><i class="spin"></i><div><b>Retake the screenshot set</b></div><em id="stepT">23s</em></li>
+              </ul>
+            </div>
+            <div class="dfoot"><span><svg class="si" viewBox="0 0 16 16"><path d="M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4 M11 7.5a2 2 0 1 0 0-4 M12 10c1.5.4 2.5 1.6 2.5 4"/></svg>0/1 subagents done</span><span>live</span></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-roledescription="slide" aria-label="6 of 7: Pick your robot">
+    <div class="wrap menu-wrap">
+      <div class="menu-text">
+        <div class="crumb">06 / Pick your robot</div>
+        <h2><span class="sq"></span>Pick your robot from the menu bar.</h2>
+        <p class="lede">Characters switches every agent at once. Mochi is the default; Nori is one click away, and you can switch back any time.</p>
+        <p class="hint">Try it: click Characters in the menu, then pick a robot.</p>
+      </div>
+      <div class="mscreen" id="mScreen">
+        <div class="mbar"><span class="mb-ic" id="mIcon"><span class="bot" id="mIconBot" data-bot data-kind="B" data-mini data-pal="claude:0" data-mode="working"></span><b>2</b></span><span class="mb-clock">Tue 9:41</span></div>
+        <div class="menu" id="mMenu" role="menu" aria-label="Agent Widget menu">
+          <div class="mi" role="menuitem">Hide widget</div>
+          <div class="mi on" role="menuitemcheckbox" aria-checked="true">Hide when the list is empty</div>
+          <div class="mi on" role="menuitemcheckbox" aria-checked="true">Keep on top</div>
+          <div class="mi" role="menuitemcheckbox" aria-checked="false">Open at login</div>
+          <div class="mi sub" id="miChars" role="menuitem" aria-haspopup="true" tabindex="0">Characters<span class="tri">▸</span>
+            <div class="menu submenu" id="mSub" role="menu" aria-label="Characters">
+              <button class="mi on" type="button" role="menuitemradio" aria-checked="true" data-pick="B">Mochi (Classic)</button>
+              <button class="mi" type="button" role="menuitemradio" aria-checked="false" data-pick="A">Nori (Modern)</button>
+            </div>
+          </div>
+          <div class="msep"></div>
+          <div class="mi" role="menuitem">Clear completed</div>
+          <div class="mi" role="menuitem">Move here (top right of this screen)</div>
+          <div class="msep"></div>
+          <div class="mi" role="menuitem">Quit Agent Widget<span class="kb">⌘Q</span></div>
+        </div>
+        <div class="mpanel" id="mPanel">
+          <div class="mrow"><div class="bot" data-bot data-kind="B" data-pal="claude:0" data-hat="wizardHat" data-mode="working"></div><div><b style="color:var(--claude)">Opus 5.5</b><small>Retaking screenshots</small></div></div>
+          <div class="mrow"><div class="bot" data-bot data-kind="B" data-pal="gpt:0" data-hat="topHat" data-face="glasses" data-mode="thinking"></div><div><b style="color:var(--gpt)">GPT-5.1 Codex</b><small>Thinking…</small></div></div>
+        </div>
+        <svg class="ptr" id="mPtr" viewBox="0 0 16 22" aria-hidden="true"><path d="M1 1l0 17 4.2-4 3 7 2.6-1.1-3-6.8 6 0z"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-roledescription="slide" aria-label="7 of 7: Install">
+    <div class="wrap">
+      <div class="install-top">
+        <div>
+          <div class="crumb">07 / Install</div>
+          <h2><span class="sq"></span>Install it, watch it wake up.</h2>
+          <p class="lede">Free and open source. Builds on your Mac in about a minute.</p>
+        </div>
+        <div class="bot end-bot" id="endBot" data-bot data-pal="claude:0" data-hat="partyHat" data-mode="idle"></div>
+      </div>
+      <div class="head"><b>Terminal</b><span>macOS 14+ · Swift 5.10</span></div>
+      <div class="install">
+        <div class="code" id="code"><button class="copy" type="button" id="copyBtn">Copy</button><span class="c"># needs macOS 14+ and Xcode command line tools (Swift 5.10)</span>
+git clone https://github.com/theappmechanic/agent-widget
+cd agent-widget &amp;&amp; ./build.sh
+open ~/Applications/"Agent Widget.app"</div>
+        <div class="facts">
+          <div class="card"><b>No hooks</b>Reads ~/.claude/projects transcripts. Nothing to set up in Claude Code.</div>
+          <div class="card"><b>Stays on your Mac</b>No server, no account, no network calls.</div>
+          <div class="card"><b>Open source</b>MIT licensed. Read every line, change anything.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<div class="nav">
+  <button class="arrow" type="button" id="prev" aria-label="Previous slide">← Prev</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" type="button" id="next" aria-label="Next slide">Next →</button>
+</div>
+<footer class="bar"><span>© 2026 <a href="https://theappmechanic.com">The App Mechanic</a> · theappmechanic.com</span><span id="slideName">01 / Meet</span></footer>
+<script src="assets/demo.js"></script>
+</body>
+</html>
