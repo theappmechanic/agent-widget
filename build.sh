@@ -25,7 +25,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 # Signs with your Apple Development identity if you have one, so macOS keeps the app's settings (like Open at login) across rebuilds; ad hoc otherwise.
-ID=$(security find-identity -p codesigning -v | grep -m1 "Apple Development" | awk '{print $2}')
+# No Apple Development identity (most Macs): sign ad hoc instead. `|| true` keeps set -e from stopping here.
+ID=$(security find-identity -p codesigning -v 2>/dev/null | grep -m1 "Apple Development" | awk '{print $2}' || true)
 codesign --force --sign "${ID:--}" "$APP"
 mkdir -p ~/Applications
 rm -rf ~/Applications/"Agent Widget.app"
