@@ -12,7 +12,7 @@ A small floating panel for macOS that shows each Claude Code agent running on yo
 
 - **One robot per agent.** Colour shows the model: Claude orange, GPT blue, Grok black and white. Hats, headphones and glasses keep agents on screen apart, and a session keeps its look, even after a restart.
 - **What each one is doing:** Thinking, Running (with the command), **Needs you** (when Claude asks you something or shows a plan), Done.
-- **Progress** from the agent's task list, or from its finished subagents.
+- **Progress** as a percentage from the agent's task list, or from its finished subagents; otherwise a moving bar while it works.
 - **Subagents** sit under the agent that started them.
 - **Click a row** for the prompt, the task list, the command running now with a timer, and the last steps.
 - **Finished agents** move to Completed until you clear them, and doze off after 10 minutes with nothing new.
@@ -25,6 +25,14 @@ Pick a character from the menu bar under **Characters**:
 | A tiny terminal window that came alive | Round, soft and bouncy |
 
 The robots move on springs: they squash and stretch when they hop and the antenna wiggles. The eyes react to what the agent is doing: they look up while it thinks, scan while it reads files, squint while a command runs, go wide when it needs you, look worried when a step fails, smile when it's done and close when it dozes off.
+
+### Task lists
+
+Claude Code only keeps a task list on some models. On the newest ones it's off unless you turn it on:
+
+    export CLAUDE_CODE_ENABLE_TODO_TOOLS=1   # Claude Code 2.1.233 or later
+
+Agent Widget reads both the current task tools (`TaskCreate`, `TaskUpdate`) and the older `TodoWrite`.
 
 ## Install
 

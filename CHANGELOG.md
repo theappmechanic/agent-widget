@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Task lists from Claude Code's current task tools (`TaskCreate`, `TaskUpdate`) now show, with their percentage, as well as the older `TodoWrite` lists.
+- README: how to turn task lists on for the newest models.
+
 ## 1.0.1
 
 - `build.sh` now works on Macs without an Apple Development certificate: it signs the app ad hoc instead of stopping.

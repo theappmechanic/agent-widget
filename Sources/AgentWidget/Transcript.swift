@@ -11,6 +11,9 @@ final class Transcript {
     private(set) var cwd: String?
     private(set) var prompt: String?
     private(set) var todos: [TodoItem] = []
+    // Newer Claude Code keeps its task list with TaskCreate / TaskUpdate instead of TodoWrite.
+    private var taskList: [(id: String, item: TodoItem)] = []
+    private var pendingCreates: [String: TodoItem] = [:]   // TaskCreate tool_use id -> the task, until its id comes back
     private(set) var steps: [Step] = []
     private(set) var turn = 0
     private(set) var lastTimestamp: Date?
@@ -114,6 +117,16 @@ final class Transcript {
         var sawResult = false
         for block in content where block["type"] as? String == "tool_result" {
             sawResult = true
+            if let id = block["tool_use_id"] as? String, let task = pendingCreates.removeValue(forKey: id) {
+                let result = obj["toolUseResult"] as? [String: Any]
+                let made = (result?["task"] as? [String: Any])?["id"]
+                let taskID = made.map { "\($0)" } ?? Self.matches(#"#(\d+)"#, in: Self.text(of: block)).first
+                if let taskID, !taskID.isEmpty, block["is_error"] as? Bool != true {
+                    taskList.removeAll { $0.id == taskID }
+                    taskList.append((taskID, task))
+                    todos = taskList.map(\.item)
+                }
+            }
             if let id = block["tool_use_id"] as? String, let i = steps.lastIndex(where: { $0.id == id }) {
                 steps[i].finished = when
                 steps[i].failed = block["is_error"] as? Bool == true
@@ -122,6 +135,20 @@ final class Transcript {
         if sawResult { last = .toolResult; return }
         if let text = content.first(where: { $0["type"] as? String == "text" })?["text"] as? String {
             takePrompt(text, when: when)
+        }
+    }
+
+    /// The text of a tool result, whether stored as a string or as text blocks.
+    private static func text(of block: [String: Any]) -> String {
+        if let s = block["content"] as? String { return s }
+        let parts = block["content"] as? [[String: Any]] ?? []
+        return parts.compactMap { $0["text"] as? String }.joined(separator: "\n")
+    }
+
+    private static func matches(_ pattern: String, in text: String) -> [String] {
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
+        return re.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
+            Range($0.range(at: 1), in: text).map { String(text[$0]) }
         }
     }
 
@@ -148,6 +175,23 @@ final class Transcript {
                 guard let c = t["content"] as? String else { return nil }
                 return TodoItem(content: c, activeForm: t["activeForm"] as? String,
                                 status: TodoItem.Status(rawValue: t["status"] as? String ?? "") ?? .pending)
+            }
+        }
+        if name == "TaskCreate" {
+            let subject = (input["subject"] as? String) ?? (input["description"] as? String) ?? "Task"
+            pendingCreates[id] = TodoItem(content: subject, activeForm: (input["activeForm"] ?? input["active_form"]) as? String, status: .pending)
+        }
+        if name == "TaskUpdate" {
+            let raw = input["taskId"] ?? input["id"] ?? input["task_id"]
+            if let raw, let i = taskList.firstIndex(where: { $0.id == "\(raw)" }) {
+                let status = input["status"] as? String
+                if status == "deleted" { taskList.remove(at: i) }
+                else {
+                    if let status, let st = TodoItem.Status(rawValue: status) { taskList[i].item.status = st }
+                    if let subj = input["subject"] as? String { taskList[i].item.content = subj }
+                    if let af = (input["activeForm"] ?? input["active_form"]) as? String { taskList[i].item.activeForm = af }
+                }
+                todos = taskList.map(\.item)
             }
         }
         if name == "Agent" || name == "Task" {
@@ -179,7 +223,9 @@ final class Transcript {
         case "Agent", "Task": return ("Agent: \(clip(input["description"] as? String ?? "subagent", 60))", nil)
         case "WebSearch": return ("Search web “\(clip(input["query"] as? String ?? "", 50))”", nil)
         case "WebFetch": return ("Fetch \(URL(string: input["url"] as? String ?? "")?.host ?? "page")", nil)
-        case "TodoWrite": return ("Update task list", nil)
+        case "TodoWrite", "TaskUpdate": return ("Update task list", nil)
+        case "TaskCreate": return ("Add task: \(clip(input["subject"] as? String ?? "task", 50))", nil)
+        case "TaskList", "TaskGet": return ("Check task list", nil)
         case "AskUserQuestion": return ("Asking you a question", nil)
         case "Skill": return ("Skill \(input["skill"] as? String ?? "")", nil)
         case "ToolSearch": return ("Load tools", nil)

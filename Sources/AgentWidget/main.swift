@@ -431,7 +431,8 @@ if let i = args.firstIndex(of: "--trace-state"), i + 1 < args.count {
     for (n, line) in lines.enumerated() {
         h.seekToEndOfFile(); h.write(Data((line + "\n").utf8))
         t.update()
-        print("\(n + 1)\t\(t.state.label)")
+        let done = t.todos.filter { $0.status == .completed }.count
+        print("\(n + 1)\t\(t.state.label)" + (t.todos.isEmpty ? "" : "\ttasks \(done)/\(t.todos.count)"))
     }
     try? FileManager.default.removeItem(at: tmp)
     exit(0)
