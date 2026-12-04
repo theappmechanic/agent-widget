@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="128" alt="Mochi, the Agent Widget robot"></p>
+
 # Agent Widget
 
 **Every Claude Code agent on your Mac, alive.**

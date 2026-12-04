@@ -402,6 +402,43 @@ func variations(to dir: String) {
     }
 }
 
+// MARK: - App icon: AgentWidget --app-icon <dir>
+// Draws Mochi on a rounded tile at every size macOS wants, into <dir>/AppIcon.iconset (run iconutil on it).
+@MainActor
+func appIcon(to dir: String) {
+    struct Tile: View {
+        var body: some View {
+            let pal = BotPalette.variants(.claude)[0]
+            var st = AvatarStyle(head: .none, face: .none, eyes: .round); st.look = 0
+            return ZStack {
+                RoundedRectangle(cornerRadius: 185, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(red: 0.99, green: 0.96, blue: 0.91), Color(red: 0.95, green: 0.89, blue: 0.80)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(width: 824, height: 824)
+                    .shadow(color: .black.opacity(0.28), radius: 14, y: 10)
+                BoxBotView(palette: pal, provider: .claude, style: st)
+                    .frame(width: 700, height: 700).offset(y: -18)
+            }
+            .frame(width: 1024, height: 1024)
+        }
+    }
+    let set = "\(dir)/AppIcon.iconset"
+    try? FileManager.default.createDirectory(atPath: set, withIntermediateDirectories: true)
+    for (pt, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)] {
+        let r = ImageRenderer(content: Tile())
+        r.scale = CGFloat(pt * scale) / 1024
+        guard let img = r.nsImage, let tiff = img.tiffRepresentation,
+              let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) else { continue }
+        let path = "\(set)/icon_\(pt)x\(pt)\(scale == 2 ? "@2x" : "").png"
+        try? png.write(to: URL(fileURLWithPath: path)); print(path)
+    }
+}
+if let i = CommandLine.arguments.firstIndex(of: "--app-icon"), i + 1 < CommandLine.arguments.count {
+    _ = NSApplication.shared
+    MainActor.assumeIsolated { appIcon(to: CommandLine.arguments[i + 1]) }
+    exit(0)
+}
+
 let args = CommandLine.arguments
 if let i = args.firstIndex(of: "--variations"), i + 1 < args.count {
     _ = NSApplication.shared

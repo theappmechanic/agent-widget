@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- The app has its own icon: Mochi. Before, Finder, Launchpad and Spotlight showed a blank app icon.
+- `AgentWidget --app-icon <dir>` redraws the icon set from the code.
+
 ## 1.0.2
 
 - Task lists from Claude Code's current task tools (`TaskCreate`, `TaskUpdate`) now show, with their percentage, as well as the older `TodoWrite` lists.
