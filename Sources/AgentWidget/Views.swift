@@ -220,6 +220,12 @@ struct AgentRow: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: onTap)
 
+            if let ask = agent.ask {
+                AskBar(ask: ask)
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 8)
+            }
+
             if expanded {
                 AgentDetail(agent: agent)
                     .padding(.horizontal, 10)
@@ -231,6 +237,41 @@ struct AgentRow: View {
             .fill(Color.primary.opacity(expanded ? 0.06 : (hover ? 0.04 : 0))))
         .onHover { hover = $0 }
         .opacity(agent.state == .idle ? 0.55 : 1)
+    }
+}
+
+/// Allow / Deny for a permission prompt, the same choice the terminal is offering.
+struct AskBar: View {
+    var ask: PendingAsk
+    @State private var sent = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(ask.summary)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.primary.opacity(0.8))
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            button("Deny", tint: .secondary, filled: false) { Asks.answer(ask, allow: false) }
+            button("Allow", tint: .orange, filled: true) { Asks.answer(ask, allow: true) }
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.orange.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.orange.opacity(0.35), lineWidth: 1))
+        .disabled(sent)
+        .opacity(sent ? 0.5 : 1)
+        .onChange(of: ask.id) { _ in sent = false }
+    }
+
+    private func button(_ title: String, tint: Color, filled: Bool, action: @escaping () -> Void) -> some View {
+        Button { sent = true; action() } label: {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Capsule().fill(filled ? tint : Color.primary.opacity(0.08)))
+                .foregroundStyle(filled ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
     }
 }
 

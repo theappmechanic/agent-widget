@@ -13,7 +13,8 @@ A small floating panel for macOS that shows each Claude Code agent running on yo
 ## What it shows
 
 - **One robot per agent.** Colour shows the model: Claude orange, GPT blue, Grok black and white. Hats, headphones and glasses keep agents on screen apart, and a session keeps its look, even after a restart.
-- **What each one is doing:** Thinking, Running (with the command), **Needs you** (when Claude asks you something or shows a plan), Done.
+- **What each one is doing:** Thinking, Running (with the command), **Needs you** (when Claude asks you something, shows a plan or asks permission), Done.
+- **Allow or Deny from the panel** when Claude Code asks permission to run something (optional, one hook; see below).
 - **Progress** as a percentage from the agent's task list, or from its finished subagents; otherwise a moving bar while it works.
 - **Subagents** sit under the agent that started them.
 - **Click a row** for the prompt, the task list, the command running now with a timer, and the last steps.
@@ -52,9 +53,26 @@ Want to see it without Claude Code running?
 
 ## How it works
 
-No hooks, no server, no setup in Claude Code. Once a second the app reads the new lines of Claude Code's session transcripts in `~/.claude/projects` (including subagents) and works out each agent's state from them.
+No server, and nothing to set up for watching. Once a second the app reads the new lines of Claude Code's session transcripts in `~/.claude/projects` (including subagents) and works out each agent's state from them.
 
-**Privacy:** everything stays on your Mac. The app makes no network connections and only reads the transcripts; it never writes to them. See [SECURITY.md](SECURITY.md).
+### Answer permission prompts from the panel (optional)
+
+Add this hook to `~/.claude/settings.json` and the panel shows **Allow** and **Deny** whenever Claude Code asks permission to run something:
+
+```json
+{
+  "hooks": {
+    "PermissionRequest": [
+      { "matcher": "*", "hooks": [ { "type": "command", "timeout": 3600,
+        "command": "\"$HOME/Applications/Agent Widget.app/Contents/MacOS/AgentWidget\" --ask" } ] }
+    ]
+  }
+}
+```
+
+The terminal prompt still shows as usual, and whichever you answer first wins. If the app isn't running, the hook does nothing. The request goes to the app through files in `~/Library/Application Support/Agent Widget/asks`, which are removed when the prompt is answered.
+
+**Privacy:** everything stays on your Mac. The app makes no network connections and only reads the transcripts; it never writes to them. The optional permission hook only passes your Allow or Deny back to Claude Code. See [SECURITY.md](SECURITY.md).
 
 ## Coming next
 

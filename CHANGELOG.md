@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Allow or Deny from the panel.** With the optional `PermissionRequest` hook (see README), a permission prompt turns the agent's robot to **Needs you** and shows Allow and Deny buttons. The terminal prompt still works; whichever you answer first wins.
+- An agent waiting on a permission prompt or a confirm now shows **Needs you** instead of Running, even without the hook.
+
 ## 1.0.3
 
 - The app has its own icon: Mochi. Before, Finder, Launchpad and Spotlight showed a blank app icon.

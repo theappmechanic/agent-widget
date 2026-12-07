@@ -131,6 +131,8 @@ struct Agent: Identifiable, Equatable {
     /// Set by the store: when it entered its current state and when it first showed up. They drive the robot's motion.
     var stateSince: Date? = nil
     var appeared: Date? = nil
+    /// A permission prompt waiting on you, answerable from the panel.
+    var ask: PendingAsk? = nil
 
     var family: ModelFamily { ModelFamily(modelID: modelID) }
     var name: String { modelDisplayName(modelID) }
@@ -152,7 +154,7 @@ struct Agent: Identifiable, Equatable {
 
     var currentActivity: String {
         switch state {
-        case .needsYou: return "Waiting for your answer"
+        case .needsYou: return ask != nil ? "Asks your OK · Allow or Deny below" : "Waiting for your answer"
         case .done: return isSubagent ? "Finished" : "Done · waiting for you"
         case .idle: return "Idle"
         case .running, .thinking:

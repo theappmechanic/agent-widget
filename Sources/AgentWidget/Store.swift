@@ -180,6 +180,7 @@ final class AgentStore: ObservableObject {
         var mains: [Agent] = []
         var subs: [String: [Agent]] = [:]
         let live = liveSessionIDs()
+        let asks = Asks.pending()
 
         for project in projects where !project.lastPathComponent.contains("claude-mem-observer") {
             guard let files = try? fm.contentsOfDirectory(at: project, includingPropertiesForKeys: [.contentModificationDateKey]) else { continue }
@@ -208,12 +209,17 @@ final class AgentStore: ObservableObject {
                     && !seenActive.contains(sessionID) { continue }
                 if state.isActive { seenActive.insert(sessionID) }
                 if anyChildActive && state != .needsYou && state != .running { state = .thinking }
+                // Claude Code says a prompt is waiting on you (e.g. "allow this command?").
+                if alive && state.isActive && waitingSessions.contains(sessionID) { state = .needsYou }
+                let ask = alive ? asks[sessionID] : nil
+                if ask != nil { state = .needsYou; seenActive.insert(sessionID) }
 
                 let all = allSubagentCount(dir: project.appendingPathComponent(sessionID), turnStart: t.currentTurnSteps.first?.started)
                 var agent = Agent(
                     id: sessionID, parentID: nil, modelID: t.modelID,
                     project: projectName(t.cwd), title: t.prompt ?? "New session",
                     state: state, todos: t.todos, steps: t.currentTurnSteps, lastActivity: mtime)
+                agent.ask = ask
                 agent.children = all.ids
                 agent.childrenFinished = all.finished
                 subagents.sort { (firstSeen[$0.id] ?? .distantPast) < (firstSeen[$1.id] ?? .distantPast) }
@@ -278,8 +284,13 @@ final class AgentStore: ObservableObject {
 
     /// Session ids with a running Claude Code process, from ~/.claude/sessions/<pid>.json.
     /// nil when that folder can't be read, so nothing is judged closed by mistake.
+    /// Also fills `waitingSessions`: sessions Claude Code marks "waiting" (a permission prompt,
+    /// a yes/no confirm or a dialog is on screen), which the transcript alone can't show.
+    private var waitingSessions = Set<String>()
+
     private func liveSessionIDs() -> Set<String>? {
         let dir = root.deletingLastPathComponent().appendingPathComponent("sessions")
+        waitingSessions = []
         guard let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return nil }
         var ids = Set<String>()
         for f in files where f.pathExtension == "json" {
@@ -287,7 +298,10 @@ final class AgentStore: ObservableObject {
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let id = obj["sessionId"] as? String,
                   let pid = (obj["pid"] as? NSNumber)?.int32Value else { continue }
-            if kill(pid, 0) == 0 || errno == EPERM { ids.insert(id) }
+            if kill(pid, 0) == 0 || errno == EPERM {
+                ids.insert(id)
+                if obj["status"] as? String == "waiting" { waitingSessions.insert(id) }
+            }
         }
         return ids
     }

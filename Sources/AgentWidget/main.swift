@@ -440,6 +440,8 @@ if let i = CommandLine.arguments.firstIndex(of: "--app-icon"), i + 1 < CommandLi
 }
 
 let args = CommandLine.arguments
+// AgentWidget --ask: Claude Code's PermissionRequest hook (see Asks.swift).
+if args.contains("--ask") { Asks.runHook() }
 if let i = args.firstIndex(of: "--variations"), i + 1 < args.count {
     _ = NSApplication.shared
     MainActor.assumeIsolated { variations(to: args[i + 1]) }
